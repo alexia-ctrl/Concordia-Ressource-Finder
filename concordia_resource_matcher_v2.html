@@ -1,0 +1,344 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{padding:1.5rem 0;max-width:680px;font-family:var(--font-sans)}
+.tabs{display:flex;gap:4px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:4px;margin-bottom:1.5rem}
+.tab{flex:1;padding:8px 12px;border:none;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;background:transparent;color:var(--color-text-secondary);transition:all .15s}
+.tab.active{background:var(--color-background-primary);color:var(--color-text-primary);border:0.5px solid var(--color-border-tertiary)}
+.view{display:none}.view.active{display:block}
+.section-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.divider{height:.5px;background:var(--color-border-tertiary);margin:1.25rem 0}
+
+/* Quiz */
+.quiz-card{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.5rem;margin-bottom:1rem}
+.quiz-q{font-size:16px;font-weight:500;color:var(--color-text-primary);margin-bottom:1rem;line-height:1.5}
+.quiz-opts{display:flex;flex-direction:column;gap:8px}
+.quiz-opt{background:var(--color-background-secondary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 14px;text-align:left;cursor:pointer;font-size:14px;color:var(--color-text-primary);transition:all .15s;display:flex;align-items:center;gap:10px}
+.quiz-opt:hover{border-color:var(--color-border-secondary);background:var(--color-background-primary)}
+.quiz-opt .opt-icon{font-size:17px;color:var(--color-text-secondary);flex-shrink:0}
+.progress-bar{height:3px;background:var(--color-background-secondary);border-radius:999px;margin-bottom:1.25rem;overflow:hidden}
+.progress-fill{height:100%;background:#534AB7;border-radius:999px;transition:width .3s}
+.quiz-back{background:none;border:none;font-size:13px;color:var(--color-text-secondary);cursor:pointer;display:flex;align-items:center;gap:4px;padding:0;margin-bottom:1rem}
+.quiz-back:hover{color:var(--color-text-primary)}
+
+/* Browse / results */
+.needs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:1.25rem}
+.need-btn{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;text-align:left;cursor:pointer;transition:all .15s;display:flex;align-items:flex-start;gap:9px}
+.need-btn:hover{border-color:var(--color-border-secondary);background:var(--color-background-secondary)}
+.need-btn.sel{border-color:#534AB7;background:#EEEDFE}
+.need-btn .nbicon{font-size:17px;color:var(--color-text-secondary);padding-top:1px;flex-shrink:0}
+.need-btn.sel .nbicon{color:#534AB7}
+.need-btn .nblabel{font-size:13px;font-weight:500;color:var(--color-text-primary);line-height:1.4}
+.need-btn .nbdesc{font-size:11px;color:var(--color-text-secondary);margin-top:2px;line-height:1.4}
+.need-btn.sel .nblabel{color:#3C3489}
+
+.results{display:flex;flex-direction:column;gap:10px}
+.rcard{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;display:flex;gap:12px;align-items:flex-start}
+.ricon{width:38px;height:38px;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.rbody{flex:1;min-width:0}
+.rname{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px}
+.rdesc{font-size:13px;color:var(--color-text-secondary);line-height:1.5;margin-bottom:8px}
+.rtags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.tag{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:500}
+.rlink{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:5px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-secondary);color:var(--color-text-primary);text-decoration:none;background:var(--color-background-secondary);transition:all .15s}
+.rlink:hover{background:var(--color-background-primary);border-color:var(--color-border-primary)}
+.empty{text-align:center;padding:2rem;color:var(--color-text-secondary);font-size:14px}
+.select-prompt{text-align:center;padding:1.5rem;color:var(--color-text-secondary);font-size:14px;border:.5px dashed var(--color-border-tertiary);border-radius:var(--border-radius-lg)}
+
+/* Editor */
+.editor-list{display:flex;flex-direction:column;gap:8px}
+.editor-item{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .15s}
+.editor-item:hover{border-color:var(--color-border-secondary)}
+.editor-item .ei-name{font-size:14px;font-weight:500;color:var(--color-text-primary);flex:1}
+.editor-item .ei-tags{font-size:12px;color:var(--color-text-secondary)}
+.editor-item .ei-arrow{font-size:16px;color:var(--color-text-secondary)}
+.edit-form{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem}
+.form-row{margin-bottom:14px}
+.form-label{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:5px;display:block}
+.form-row input,.form-row textarea,.form-row select{width:100%;font-size:13px}
+.form-row textarea{min-height:70px;resize:vertical}
+.form-actions{display:flex;gap:8px;margin-top:16px}
+.btn-save{background:#534AB7;border:.5px solid #534AB7;color:#fff;border-radius:var(--border-radius-md);padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:opacity .15s}
+.btn-save:hover{opacity:.9}
+.btn-cancel{background:none;border:.5px solid var(--color-border-secondary);color:var(--color-text-secondary);border-radius:var(--border-radius-md);padding:8px 14px;font-size:13px;cursor:pointer}
+.btn-cancel:hover{color:var(--color-text-primary)}
+.badge-add{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:6px 12px;border-radius:var(--border-radius-md);border:.5px dashed var(--color-border-secondary);color:#534AB7;cursor:pointer;background:none;margin-top:8px;transition:background .15s}
+.badge-add:hover{background:#EEEDFE}
+.saved-msg{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#0F6E56;font-weight:500;padding:6px 10px;background:#E1F5EE;border-radius:var(--border-radius-md)}
+</style>
+
+<h2 class="sr-only">Concordia University student resource matcher — find campus support services via quiz or browse mode, with editable resource list</h2>
+
+<div class="app">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('quiz')"><i class="ti ti-list-check" aria-hidden="true"></i> Quick quiz</button>
+    <button class="tab" onclick="switchTab('browse')"><i class="ti ti-layout-grid" aria-hidden="true"></i> Browse all</button>
+    <button class="tab" onclick="switchTab('edit')"><i class="ti ti-pencil" aria-hidden="true"></i> Edit resources</button>
+  </div>
+
+  <!-- QUIZ VIEW -->
+  <div class="view active" id="view-quiz">
+    <div class="progress-bar"><div class="progress-fill" id="qprogress" style="width:0%"></div></div>
+    <div id="quiz-content"></div>
+  </div>
+
+  <!-- BROWSE VIEW -->
+  <div class="view" id="view-browse">
+    <div class="section-label">What do you need help with?</div>
+    <div class="needs-grid" id="needsGrid"></div>
+    <div class="divider"></div>
+    <div class="section-label">Matching resources</div>
+    <div class="results" id="browseResults"></div>
+  </div>
+
+  <!-- EDIT VIEW -->
+  <div class="view" id="view-edit">
+    <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem;">Click any resource to edit its name, description, tags, or link.</p>
+    <div class="editor-list" id="editorList"></div>
+    <button class="badge-add" onclick="addResource()"><i class="ti ti-plus" aria-hidden="true"></i> Add new resource</button>
+    <div id="editFormContainer" style="margin-top:1rem"></div>
+  </div>
+</div>
+
+<script>
+const colorMap={purple:{bg:"#EEEDFE",ic:"#534AB7"},teal:{bg:"#E1F5EE",ic:"#0F6E56"},blue:{bg:"#E6F1FB",ic:"#185FA5"},amber:{bg:"#FAEEDA",ic:"#854F0B"},coral:{bg:"#FAECE7",ic:"#993C1D"},green:{bg:"#EAF3DE",ic:"#3B6D11"},pink:{bg:"#FBEAF0",ic:"#993556"},gray:{bg:"#F1EFE8",ic:"#5F5E5A"}};
+const tagClass={purple:"tag-purple",teal:"tag-teal",blue:"tag-blue",amber:"tag-amber",coral:"tag-coral",green:"tag-green",pink:"tag-pink",gray:"tag-gray"};
+
+let resources=[
+  {id:1,name:"First Stop",desc:"The front desk kiosk — ask anything and the team will point you to the right support or service.",icon:"ti-map-pin",color:"purple",tags:["General questions","Any need"],needs:["general","new"],url:"https://www.concordia.ca/students/services/cu-essentials.html"},
+  {id:2,name:"Welcome Crew Mentors",desc:"Peer mentors to help new students with registration, orientation, and first-year questions.",icon:"ti-users",color:"teal",tags:["First-year","Registration","Orientation"],needs:["new"],url:"https://www.concordia.ca/students/new.html"},
+  {id:3,name:"Student Service Station",desc:"Weekly online drop-in with academic advisors and staff over Zoom.",icon:"ti-calendar",color:"blue",tags:["Online","Weekly drop-in","Advisors"],needs:["academic","advising","general","new"],url:"https://www.concordia.ca/students/undergraduate.html"},
+  {id:4,name:"Academic Advisors",desc:"One-on-one guidance on degree requirements, minors, and program changes.",icon:"ti-user-check",color:"purple",tags:["Degree planning","Minors","Program changes"],needs:["advising","new","academic"],url:"https://www.concordia.ca/students/services/advising.html"},
+  {id:5,name:"Student Success Centre",desc:"Study strategies, math help, writing support, skill development, and career planning.",icon:"ti-target",color:"green",tags:["Study skills","Math","Writing","Career"],needs:["academic","career"],url:"https://www.concordia.ca/students/success.html"},
+  {id:6,name:"Birks Student Centre",desc:"For account issues, tuition payments, and general student inquiries.",icon:"ti-building",color:"amber",tags:["Tuition","Accounts","General"],needs:["financial","general"],url:"https://www.concordia.ca/students/birks.html"},
+  {id:7,name:"IT Support",desc:"Help with wifi, email, computer labs, software licenses, and equipment loans.",icon:"ti-device-desktop",color:"blue",tags:["Wifi","Email","Software","Equipment"],needs:["tech"],url:"https://www.concordia.ca/it.html"},
+  {id:8,name:"Health Services — Medical",desc:"Medical care clinic, vaccinations, and general health and lifestyle advice.",icon:"ti-stethoscope",color:"teal",tags:["Medical clinic","Vaccinations","Health"],needs:["medical","sexual"],url:"https://www.concordia.ca/students/health.html"},
+  {id:9,name:"Mental Health Support",desc:"Counselling and mental health services to support your emotional wellbeing.",icon:"ti-heart",color:"pink",tags:["Counselling","Wellbeing","Stress"],needs:["mental"],url:"https://www.concordia.ca/students/health.html"},
+  {id:10,name:"Sexual & Reproductive Health",desc:"Free menstrual products, condoms, and access to health professionals.",icon:"ti-shield-heart",color:"coral",tags:["Free products","Sexual health"],needs:["sexual","medical"],url:"https://www.concordia.ca/students/health.html"},
+  {id:11,name:"Library",desc:"Course materials, databases, e-journals, equipment loans, citation support, and AI workshops.",icon:"ti-building-library",color:"amber",tags:["Research","Databases","Citations","AI workshops"],needs:["library","academic"],url:"https://library.concordia.ca/"},
+  {id:12,name:"Tailored Student Support",desc:"Dedicated resources for Black, Indigenous, Francophone, and international students, students with name changes, and more.",icon:"ti-users-group",color:"coral",tags:["Black students","Indigenous","International","Francophone"],needs:["identity","new"],url:"https://www.concordia.ca/students/international.html"},
+  {id:13,name:"Access Centre — Disabilities",desc:"Accommodations and accessibility support for students with disabilities.",icon:"ti-accessible",color:"blue",tags:["Accommodations","Accessibility"],needs:["disability"],url:"https://www.concordia.ca/students/accessibility.html"},
+  {id:14,name:"Students with Children",desc:"Resources and support services specifically for students who are parents or caregivers.",icon:"ti-baby-carriage",color:"teal",tags:["Parents","Family support"],needs:["family"],url:"https://www.concordia.ca/students/services/cu-essentials.html"},
+];
+let nextId=15;
+
+const needs=[
+  {id:"new",label:"I'm new to Concordia",desc:"Registration, first steps",icon:"ti-door-enter"},
+  {id:"academic",label:"Academic help",desc:"Studying, writing, math",icon:"ti-book"},
+  {id:"advising",label:"Degree planning",desc:"Courses, minors, changes",icon:"ti-route"},
+  {id:"financial",label:"Tuition & billing",desc:"Fees, accounts",icon:"ti-credit-card"},
+  {id:"mental",label:"Mental health",desc:"Counselling, support",icon:"ti-heart"},
+  {id:"medical",label:"Medical care",desc:"Clinic, vaccinations",icon:"ti-stethoscope"},
+  {id:"tech",label:"Tech & IT",desc:"Wifi, email, software",icon:"ti-device-laptop"},
+  {id:"library",label:"Research & library",desc:"Databases, citations",icon:"ti-building-library"},
+  {id:"career",label:"Career planning",desc:"Skill dev, future",icon:"ti-briefcase"},
+  {id:"identity",label:"Tailored support",desc:"Black, Indigenous, intl…",icon:"ti-users"},
+  {id:"disability",label:"Disability services",desc:"Accommodations",icon:"ti-accessible"},
+  {id:"family",label:"Students with children",desc:"Family resources",icon:"ti-baby-carriage"},
+  {id:"sexual",label:"Sexual health",desc:"Contraception, products",icon:"ti-shield-heart"},
+  {id:"general",label:"General question",desc:"Not sure where to go",icon:"ti-help"},
+];
+
+const quiz=[
+  {id:"q1",q:"What best describes your situation right now?",opts:[
+    {label:"I just started at Concordia",icon:"ti-door-enter",next:"q2_new"},
+    {label:"I'm a continuing student",icon:"ti-school",next:"q2_cont"},
+    {label:"I need help right now",icon:"ti-urgent",next:"q_urgent"},
+  ]},
+  {id:"q2_new",q:"Great — what do you need most right now?",opts:[
+    {label:"Help registering or navigating Concordia",icon:"ti-map",tags:["new"],next:"result"},
+    {label:"Understanding my degree or courses",icon:"ti-route",tags:["advising","new"],next:"result"},
+    {label:"Meeting other students or getting settled",icon:"ti-users",tags:["new"],next:"result"},
+    {label:"Something else",icon:"ti-dots",next:"q_other"},
+  ]},
+  {id:"q2_cont",q:"What are you looking for help with?",opts:[
+    {label:"Academic support (studying, writing, math)",icon:"ti-book",tags:["academic"],next:"result"},
+    {label:"Degree planning or program changes",icon:"ti-route",tags:["advising"],next:"result"},
+    {label:"Research, library, citations",icon:"ti-building-library",tags:["library"],next:"result"},
+    {label:"Career planning",icon:"ti-briefcase",tags:["career"],next:"result"},
+    {label:"Health or wellness",icon:"ti-heart",next:"q_health"},
+    {label:"Tuition, IT, or other",icon:"ti-settings",next:"q_other"},
+  ]},
+  {id:"q_urgent",q:"What kind of help do you need urgently?",opts:[
+    {label:"Mental health crisis or counselling",icon:"ti-heart",tags:["mental"],next:"result"},
+    {label:"Medical care or clinic",icon:"ti-stethoscope",tags:["medical"],next:"result"},
+    {label:"I don't know — I need to be directed",icon:"ti-help",tags:["general"],next:"result"},
+  ]},
+  {id:"q_health",q:"What kind of health support are you looking for?",opts:[
+    {label:"Mental health or counselling",icon:"ti-heart",tags:["mental"],next:"result"},
+    {label:"Medical care, clinic, or vaccinations",icon:"ti-stethoscope",tags:["medical"],next:"result"},
+    {label:"Sexual or reproductive health",icon:"ti-shield-heart",tags:["sexual"],next:"result"},
+  ]},
+  {id:"q_other",q:"Pick the area that fits best:",opts:[
+    {label:"Tuition or billing",icon:"ti-credit-card",tags:["financial"],next:"result"},
+    {label:"Tech, wifi, or IT",icon:"ti-device-laptop",tags:["tech"],next:"result"},
+    {label:"Disability services or accommodations",icon:"ti-accessible",tags:["disability"],next:"result"},
+    {label:"Support for specific student groups",icon:"ti-users-group",tags:["identity"],next:"result"},
+    {label:"Students with children",icon:"ti-baby-carriage",tags:["family"],next:"result"},
+    {label:"Not sure — just direct me",icon:"ti-help",tags:["general"],next:"result"},
+  ]},
+];
+
+let quizHistory=[];
+let quizTags=[];
+let selectedNeeds=new Set();
+let editingId=null;
+
+const quizSteps=quiz.length+2;
+
+function switchTab(t){
+  document.querySelectorAll(".tab").forEach((b,i)=>{
+    const tabs=["quiz","browse","edit"];
+    b.classList.toggle("active",tabs[i]===t);
+  });
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.getElementById("view-"+t).classList.add("active");
+  if(t==="quiz"&&quizHistory.length===0)showQuizStep("q1");
+  if(t==="browse")renderBrowse();
+  if(t==="edit")renderEditor();
+}
+
+function showQuizStep(stepId){
+  if(stepId==="result"){showQuizResult();return;}
+  const step=quiz.find(s=>s.id===stepId);
+  if(!step)return;
+  const pct=Math.min(90,(quizHistory.length/5)*100);
+  document.getElementById("qprogress").style.width=pct+"%";
+  document.getElementById("quiz-content").innerHTML=`
+    ${quizHistory.length>0?`<button class="quiz-back" onclick="quizBack()"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>`:""}
+    <div class="quiz-card">
+      <div class="quiz-q">${step.q}</div>
+      <div class="quiz-opts">${step.opts.map(o=>`
+        <button class="quiz-opt" onclick='pickOpt(${JSON.stringify(o)})'>
+          <i class="ti ${o.icon} opt-icon" aria-hidden="true"></i>
+          <span>${o.label}</span>
+        </button>`).join("")}
+      </div>
+    </div>`;
+}
+
+function pickOpt(opt){
+  quizHistory.push({stepId:quiz.find(s=>s.opts&&s.opts.some(o=>o.label===opt.label))?.id,opt});
+  if(opt.tags)quizTags=[...quizTags,...opt.tags];
+  showQuizStep(opt.next);
+}
+
+function quizBack(){
+  const last=quizHistory.pop();
+  if(last&&last.opt&&last.opt.tags)quizTags=quizTags.filter(t=>!last.opt.tags.includes(t));
+  if(quizHistory.length===0){quizTags=[];showQuizStep("q1");}
+  else showQuizStep(quizHistory[quizHistory.length-1]?.stepId||"q1");
+}
+
+function showQuizResult(){
+  document.getElementById("qprogress").style.width="100%";
+  const tags=[...new Set(quizTags)];
+  const matched=resources.filter(r=>r.needs.some(n=>tags.includes(n)));
+  const cards=matched.length?matched.map(r=>renderCard(r)).join(""):`<div class="rcard"><div class="rbody"><div class="rname">First Stop</div><div class="rdesc">Head to the First Stop kiosk for any question — the team will direct you to the right place.</div><a href="https://www.concordia.ca/students/services/cu-essentials.html" target="_blank" class="rlink"><i class="ti ti-external-link" aria-hidden="true"></i> Visit page</a></div></div>`;
+  document.getElementById("quiz-content").innerHTML=`
+    <button class="quiz-back" onclick="resetQuiz()"><i class="ti ti-refresh" aria-hidden="true"></i> Start over</button>
+    <div class="section-label" style="margin-bottom:10px">Your matched resources</div>
+    <div class="results">${cards}</div>`;
+}
+
+function resetQuiz(){quizHistory=[];quizTags=[];showQuizStep("q1");}
+
+function renderCard(r){
+  const c=colorMap[r.color]||colorMap.gray;
+  const tc=tagClass[r.color]||"tag-gray";
+  return `<div class="rcard">
+    <div class="ricon" style="background:${c.bg}"><i class="ti ${r.icon}" style="color:${c.ic}" aria-hidden="true"></i></div>
+    <div class="rbody">
+      <div class="rname">${r.name}</div>
+      <div class="rdesc">${r.desc}</div>
+      <div class="rtags">${r.tags.map(t=>`<span class="tag ${tc}">${t}</span>`).join("")}</div>
+      ${r.url?`<a href="${r.url}" target="_blank" class="rlink"><i class="ti ti-external-link" aria-hidden="true"></i> Visit Concordia page</a>`:""}
+    </div>
+  </div>`;
+}
+
+function renderBrowse(){
+  const grid=document.getElementById("needsGrid");
+  grid.innerHTML=needs.map(n=>`
+    <button class="need-btn${selectedNeeds.has(n.id)?" sel":""}" onclick="toggleNeed('${n.id}')">
+      <i class="ti ${n.icon} nbicon" aria-hidden="true"></i>
+      <div><div class="nblabel">${n.label}</div><div class="nbdesc">${n.desc}</div></div>
+    </button>`).join("");
+  const el=document.getElementById("browseResults");
+  if(!selectedNeeds.size){el.innerHTML=`<div class="select-prompt"><i class="ti ti-arrow-up" aria-hidden="true"></i> Select one or more needs above.</div>`;return;}
+  const matched=resources.filter(r=>r.needs.some(n=>selectedNeeds.has(n)));
+  el.innerHTML=matched.length?`<div class="results">${matched.map(renderCard).join("")}</div>`:`<div class="empty">No specific match — try First Stop for any question.</div>`;
+}
+
+function toggleNeed(id){
+  if(selectedNeeds.has(id))selectedNeeds.delete(id);else selectedNeeds.add(id);
+  renderBrowse();
+}
+
+function renderEditor(){
+  document.getElementById("editFormContainer").innerHTML="";
+  editingId=null;
+  document.getElementById("editorList").innerHTML=resources.map(r=>`
+    <div class="editor-item" onclick="openEditForm(${r.id})">
+      <i class="ti ${r.icon}" style="color:${(colorMap[r.color]||colorMap.gray).ic};font-size:18px" aria-hidden="true"></i>
+      <span class="ei-name">${r.name}</span>
+      <span class="ei-tags">${r.tags.slice(0,2).join(", ")}</span>
+      <i class="ti ti-chevron-right ei-arrow" aria-hidden="true"></i>
+    </div>`).join("");
+}
+
+function openEditForm(id){
+  editingId=id;
+  const r=id===-1?{id:-1,name:"",desc:"",icon:"ti-star",color:"purple",tags:[],needs:[],url:""}:resources.find(x=>x.id===id);
+  document.getElementById("editFormContainer").innerHTML=`
+    <div class="edit-form">
+      <div class="form-row"><label class="form-label">Resource name</label><input id="ef-name" value="${r.name}" placeholder="e.g. Writing Centre"></div>
+      <div class="form-row"><label class="form-label">Description</label><textarea id="ef-desc">${r.desc}</textarea></div>
+      <div class="form-row"><label class="form-label">Tags (comma separated)</label><input id="ef-tags" value="${r.tags.join(", ")}"></div>
+      <div class="form-row"><label class="form-label">Concordia page URL</label><input id="ef-url" value="${r.url||""}" placeholder="https://www.concordia.ca/..."></div>
+      <div class="form-row"><label class="form-label">Color theme</label>
+        <select id="ef-color">${Object.keys(colorMap).map(c=>`<option value="${c}"${r.color===c?" selected":""}>${c}</option>`).join("")}</select>
+      </div>
+      <div class="form-row"><label class="form-label">Needs (comma separated IDs)</label><input id="ef-needs" value="${r.needs.join(", ")}" placeholder="academic, mental, new…"></div>
+      <div class="form-actions">
+        <button class="btn-save" onclick="saveEdit(${r.id})">Save changes</button>
+        ${id!==-1?`<button class="btn-cancel" style="color:#A32D2D;border-color:#A32D2D" onclick="deleteResource(${r.id})">Delete</button>`:""}
+        <button class="btn-cancel" onclick="cancelEdit()">Cancel</button>
+        <span id="saved-msg" style="display:none" class="saved-msg"><i class="ti ti-check" aria-hidden="true"></i> Saved</span>
+      </div>
+    </div>`;
+  document.getElementById("editFormContainer").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function saveEdit(id){
+  const name=document.getElementById("ef-name").value.trim();
+  const desc=document.getElementById("ef-desc").value.trim();
+  const tags=document.getElementById("ef-tags").value.split(",").map(t=>t.trim()).filter(Boolean);
+  const url=document.getElementById("ef-url").value.trim();
+  const color=document.getElementById("ef-color").value;
+  const nds=document.getElementById("ef-needs").value.split(",").map(t=>t.trim()).filter(Boolean);
+  if(id===-1){
+    resources.push({id:nextId++,name,desc,icon:"ti-star",color,tags,needs:nds,url});
+  } else {
+    const idx=resources.findIndex(r=>r.id===id);
+    if(idx>-1)resources[idx]={...resources[idx],name,desc,tags,url,color,needs:nds};
+  }
+  const msg=document.getElementById("saved-msg");
+  if(msg){msg.style.display="inline-flex";setTimeout(()=>{msg.style.display="none";renderEditor();},1200);}
+}
+
+function deleteResource(id){
+  if(!confirm("Delete this resource?"))return;
+  resources=resources.filter(r=>r.id!==id);
+  renderEditor();
+}
+
+function cancelEdit(){document.getElementById("editFormContainer").innerHTML="";editingId=null;}
+
+function addResource(){
+  openEditForm(-1);
+  document.querySelector(".edit-form .form-row input").focus();
+}
+
+showQuizStep("q1");
+</script>
